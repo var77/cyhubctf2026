@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bnakaran — Yerevan rentals</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0d14;
+    --surface: #11151e;
+    --surface-2: #161b26;
+    --surface-3: #1b2130;
+    --border: #212838;
+    --border-2: #2b3346;
+    --border-hover: #3b4660;
+    --text: #e7ebf3;
+    --text-2: #99a3b5;
+    --text-3: #636d7e;
+    --accent: #7c9dff;
+    --accent-2: #a78bfa;
+    --accent-ink: #0a0d14;
+    --price: #5fe3a1;
+    --danger: #ff7b7b;
+    --ring: rgba(124, 157, 255, .5);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 18px 40px -22px rgba(0, 0, 0, .75);
+    --brand: linear-gradient(135deg, var(--accent-2), var(--accent));
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f3f5fa;
+      --surface-3: #eaeef6;
+      --border: #e3e8f1;
+      --border-2: #d6dde9;
+      --border-hover: #bcc6d8;
+      --text: #121722;
+      --text-2: #596274;
+      --text-3: #8a93a3;
+      --accent: #4f6ef7;
+      --accent-2: #8b5cf6;
+      --accent-ink: #ffffff;
+      --price: #0a9c67;
+      --danger: #d92d2d;
+      --ring: rgba(79, 110, 247, .4);
+      --shadow: 0 18px 40px -24px rgba(31, 41, 71, .35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    background-image:
+      radial-gradient(900px 520px at 12% -12%, rgba(124, 157, 255, .12), transparent 60%),
+      radial-gradient(820px 520px at 102% -4%, rgba(167, 139, 250, .10), transparent 55%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  a { color: var(--accent); text-decoration: none; }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px clamp(16px, 4vw, 32px);
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(140%) blur(14px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo { flex: none; display: block; filter: drop-shadow(0 6px 14px rgba(91, 141, 255, .35)); }
+  .brand-text { display: flex; flex-direction: column; min-width: 0; }
+  h1 { margin: 0; font-size: 20px; font-weight: 750; letter-spacing: -.01em; line-height: 1.1; }
+  h1 .mark {
+    background: var(--brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .tagline { color: var(--text-2); font-size: 12.5px; }
+  .count {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .count .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--price); box-shadow: 0 0 0 3px color-mix(in srgb, var(--price) 22%, transparent); }
+
+  /* ---------- layout ---------- */
+  main {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 24px;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px clamp(16px, 4vw, 32px) 72px;
+  }
+
+  /* ---------- filters ---------- */
+  .filters {
+    position: sticky;
+    top: 86px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: calc(100vh - 110px);
+    overflow: auto;
+    padding-right: 2px;
+  }
+  .filters-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .filters-head .title { font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  .link-btn {
+    background: none; border: 0; padding: 0; margin: 0;
+    color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .link-btn:hover { text-decoration: underline; }
+  .filters section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 15px 16px;
+  }
+  .filters h3 {
+    margin: 0 0 11px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-3);
+    font-weight: 700;
+  }
+  .price-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .price-row .sep { color: var(--text-3); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .14s ease, border-color .14s ease, color .14s ease, transform .08s ease;
+  }
+  .pill:hover { border-color: var(--border-hover); color: var(--text); }
+  .pill:active { transform: scale(.97); }
+  .pill input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+  .pill.on {
+    color: var(--accent-ink);
+    background: var(--brand);
+    border-color: transparent;
+    font-weight: 650;
+  }
+  .pill:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /* ---------- inputs ---------- */
+  input[type=text], input[type=number], input[type=search], select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    transition: border-color .14s ease, box-shadow .14s ease;
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-3); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2399a3b5' stroke-width='1.6'%3E%3Cpath d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 11px;
+    padding-right: 30px;
+    cursor: pointer;
+  }
+  textarea { resize: vertical; min-height: 92px; }
+
+  /* ---------- buttons ---------- */
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+  .btn-primary {
+    padding: 10px 17px;
+    background: var(--brand);
+    color: var(--accent-ink);
+    font-weight: 650;
+    box-shadow: 0 10px 22px -12px rgba(91, 141, 255, .7);
+    transition: transform .1s ease, box-shadow .16s ease, filter .16s ease;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { filter: brightness(1.07); box-shadow: 0 14px 26px -12px rgba(91, 141, 255, .85); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-ghost {
+    padding: 10px 16px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-2);
+    font-weight: 600;
+    transition: background .14s ease, border-color .14s ease;
+  }
+  .btn-ghost:hover { background: var(--surface-3); border-color: var(--border-hover); }
+  .btn-ghost:disabled { opacity: .4; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+  .search input { padding-left: 38px; }
+  .filters-toggle { display: none; }
+
+  .results-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 2px 2px 14px;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .results-head b { color: var(--text); font-weight: 700; }
+
+  /* ---------- grid + cards ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr));
+    gap: 16px;
+  }
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover, .card:focus-visible {
+    border-color: var(--border-hover);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    outline: none;
+  }
+  .card:focus-visible { box-shadow: var(--shadow), 0 0 0 2px var(--ring); }
+  .thumb {
+    position: relative;
+    height: 148px;
+    overflow: hidden;
+  }
+  .thumb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, .14), transparent 55%),
+      linear-gradient(transparent 55%, rgba(0, 0, 0, .35));
+  }
+  .thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: center / 46px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M3 11.3 12 4l9 7.3'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Cpath d='M10 20v-5h4v5'/%3E%3C/svg%3E");
+    opacity: .14;
+  }
+  .thumb .price-badge {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #fff;
+    font-weight: 750;
+    font-size: 14px;
+  }
+  .thumb .price-badge .per { font-size: 11px; font-weight: 500; opacity: .82; }
+  .thumb .rooms-badge {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    z-index: 1;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .card .body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .card .title { font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; line-height: 1.3; }
+  .card .addr { color: var(--text-2); font-size: 12.5px; display: flex; align-items: center; gap: 5px; }
+  .card .addr svg { flex: none; color: var(--text-3); }
+  .card .excerpt {
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 2px; }
+  .chip {
+    font-size: 11px;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+
+  /* skeletons */
+  .sk { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .sk .thumb { background: var(--surface-2); }
+  .sk .ln { height: 11px; border-radius: 6px; background: var(--surface-2); margin: 10px 15px 0; }
+  .sk .ln.s { width: 55%; }
+  .sk .thumb::after, .sk .thumb::before { display: none; }
+  .shimmer { position: relative; overflow: hidden; }
+  .shimmer::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 7%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer { to { transform: translateX(100%); } }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 28px;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .empty {
+    grid-column: 1 / -1;
+    color: var(--text-2);
+    padding: 56px 24px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border-2);
+    border-radius: var(--radius);
+  }
+  .empty .big { font-size: 15px; font-weight: 650; color: var(--text); margin-bottom: 4px; }
+
+  /* ---------- dialogs ---------- */
+  dialog {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-2);
+    border-radius: 18px;
+    padding: 0;
+    width: min(580px, 94vw);
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .7);
+  }
+  dialog[open] { animation: pop .18s ease both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+  dialog::backdrop { background: rgba(4, 6, 12, .62); backdrop-filter: blur(4px); }
+  .modal { max-height: 90vh; overflow: auto; }
+  .modal-pad { padding: 22px 24px 24px; }
+  .close-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--bg) 45%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: #fff;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .close-x:hover { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+  .detail-banner { position: relative; height: 150px; }
+  .detail-banner::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, .16), transparent 55%), linear-gradient(transparent 50%, rgba(0, 0, 0, .4)); }
+  .detail-banner .price-badge {
+    position: absolute; left: 20px; bottom: 16px; z-index: 1;
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 8px 15px; border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, .2);
+    color: #fff; font-weight: 750; font-size: 18px;
+  }
+  .detail-banner .price-badge .per { font-size: 12px; font-weight: 500; opacity: .82; }
+
+  .modal h2 { margin: 2px 0 4px; font-size: 20px; letter-spacing: -.01em; }
+  .modal .sub { color: var(--text-2); font-size: 13px; margin-bottom: 18px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .modal .sub svg { color: var(--text-3); }
+  .modal .sub .sep { color: var(--border-hover); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 13px; }
+  .stat .k { color: var(--text-3); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-bottom: 4px; }
+  .stat .v { font-size: 15px; font-weight: 650; }
+
+  .section-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); font-weight: 700; margin: 0 0 9px; }
+  .desc { color: var(--text); font-size: 14px; line-height: 1.65; margin: 0 0 20px; white-space: pre-wrap; }
+
+  /* ---------- post form ---------- */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > span { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .field .req { color: var(--accent); }
+  .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+  .note { font-size: 12.5px; margin-top: 10px; min-height: 0; }
+  .note.err {
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+  }
+
+  /* ---------- footer ---------- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 18px clamp(16px, 4vw, 32px);
+    color: var(--text-3);
+    font-size: 12px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  footer .status {
+    margin-left: auto;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre;
+    color: var(--text-3);
+    font-size: 11.5px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; gap: 16px; }
+    .filters {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      display: none;
+      order: -1;
+    }
+    .filters.open { display: flex; }
+    .filters-toggle { display: inline-flex; align-items: center; gap: 7px; }
+    .search { order: -1; flex-basis: 100%; }
+    .toolbar { flex-wrap: wrap; }
+    .toolbar #sort { flex: 1; }
+  }
+  @media (max-width: 440px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .count { display: none; }
+    .toolbar .btn-primary { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::after, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#5b8dff"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#lg)"/>
+      <path d="M8.5 16.4 16 9.6l7.5 6.8V23a1 1 0 0 1-1 1h-3.3v-5.2h-6.4V24H9.5a1 1 0 0 1-1-1z" fill="#0a0d14" fill-opacity=".85"/>
+    </svg>
+    <div class="brand-text">
+      <h1><span class="mark">Bnakaran</span></h1>
+      <span class="tagline">Apartments for rent across Yerevan</span>
+    </div>
+  </div>
+  <span class="count" id="count"><span class="dot"></span><span id="count-text"></span></span>
+</header>
+
+<main>
+  <aside class="filters" id="filters" aria-label="Filters">
+    <div class="filters-head">
+      <span class="title">Filters</span>
+      <button type="button" class="link-btn" id="reset">Clear all</button>
+    </div>
+    <section>
+      <h3>Price · AMD ×1000 / mo</h3>
+      <div class="price-row">
+        <input type="number" id="min_price" placeholder="Min" min="0" aria-label="Minimum price">
+        <span class="sep">–</span>
+        <input type="number" id="max_price" placeholder="Max" min="0" aria-label="Maximum price">
+      </div>
+    </section>
+    <section>
+      <h3>Rooms</h3>
+      <div class="pills" id="rooms"></div>
+    </section>
+    <section>
+      <h3>District</h3>
+      <div class="pills" id="districts"></div>
+    </section>
+    <section>
+      <h3>Features</h3>
+      <div class="pills" id="tags"></div>
+    </section>
+  </aside>
+
+  <section>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/>
+        </svg>
+        <input type="search" id="q" placeholder="Search title, street, description…" aria-label="Search listings">
+      </div>
+      <button type="button" class="btn-ghost filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M2 4h12M4 8h8M6 12h4"/>
+        </svg>
+        Filters
+      </button>
+      <label class="visually-hidden" for="sort" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sort</label>
+      <select id="sort" aria-label="Sort listings">
+        <option value="newest">Newest</option>
+        <option value="price_asc">Price: low to high</option>
+        <option value="price_desc">Price: high to low</option>
+        <option value="area_desc">Largest area</option>
+      </select>
+      <button type="button" class="btn-primary" id="post">+ Post a listing</button>
+    </div>
+    <div class="results-head">
+      <span id="summary"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="pager" id="pager"></div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Bnakaran · Yerevan apartment rentals</span>
+  <span class="status" id="status">status …</span>
+</footer>
+
+<dialog id="detail" aria-label="Listing details">
+  <div class="modal" id="detail-body"></div>
+</dialog>
+
+<dialog id="postdlg" aria-label="Post a listing">
+  <div class="modal modal-pad">
+    <h2>Post a listing</h2>
+    <div class="sub">All fields are checked before your listing goes live.</div>
+    <form id="postform" class="form-grid">
+      <label class="field full"><span>Title <span class="req">*</span></span>
+        <input name="title" placeholder="e.g. Bright 2-room near Cascade" required></label>
+      <label class="field"><span>District <span class="req">*</span></span>
+        <select name="district" id="pd-district" required></select></label>
+      <label class="field"><span>Street</span>
+        <input name="street" placeholder="e.g. Teryan St"></label>
+      <label class="field"><span>Price · AMD ×1000/mo <span class="req">*</span></span>
+        <input name="price" type="number" min="0" placeholder="650" required></label>
+      <label class="field"><span>Rooms <span class="req">*</span></span>
+        <input name="rooms" type="number" placeholder="2" min="1" max="10" required></label>
+      <label class="field"><span>Area · m² <span class="req">*</span></span>
+        <input name="area" type="number" min="0" placeholder="58" required></label>
+      <label class="field"><span>Your name <span class="req">*</span></span>
+        <input name="owner" placeholder="Full name" required></label>
+      <div class="field full"><span>Features</span>
+        <div class="pills" id="pd-tags"></div></div>
+      <label class="field full"><span>Description <span class="req">*</span></span>
+        <textarea name="description" rows="4" placeholder="Describe the apartment, the neighbourhood, what's included…" required></textarea></label>
+      <div class="full form-actions">
+        <button type="button" class="btn-ghost" id="pd-cancel">Cancel</button>
+        <button type="submit" class="btn-primary">Publish listing</button>
+      </div>
+      <div class="full note" id="pd-note"></div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, p = {}) => Object.assign(document.createElement(t), p);
+const hue = (h) => `linear-gradient(135deg, hsl(${h} 55% 32%), hsl(${(h + 45) % 360} 52% 20%))`;
+const amd = (p) => p.toLocaleString() + 'k';
+let META = { districts: [], tags: [] };
+let page = 1;
+
+async function api(path, body) {
+  const opt = body
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : {};
+  const r = await fetch('/api' + path, opt);
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch { j = { error: t }; }
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+
+// small SVG pin used in card address + detail subtitle
+function pin() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('width', '12'); s.setAttribute('height', '12'); s.setAttribute('viewBox', '0 0 12 12');
+  s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.3');
+  s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', 'M6 11s3.5-3.3 3.5-6A3.5 3.5 0 0 0 6 1.5 3.5 3.5 0 0 0 2.5 5c0 2.7 3.5 6 3.5 6z');
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('cx', '6'); c.setAttribute('cy', '5'); c.setAttribute('r', '1.1');
+  s.append(p, c);
+  return s;
+}
+
+// toggle pills; keeps a hidden checkbox so picked() / querySelectorAll('input:checked') still work
+function pillGroup(id, items) {
+  const box = $('#' + id);
+  box.textContent = '';
+  items.forEach((it) => {
+    const lab = el('label', { className: 'pill' });
+    const cb = el('input', { type: 'checkbox', value: it.value });
+    cb.addEventListener('change', () => { lab.classList.toggle('on', cb.checked); page = 1; load(); });
+    lab.append(cb, el('span', { textContent: it.label }));
+    box.append(lab);
+  });
+}
+const picked = (id) => [...document.querySelectorAll('#' + id + ' input:checked')].map((c) => c.value);
+
+function filters() {
+  const f = { sort: $('#sort').value, page, per_page: 12 };
+  const q = $('#q').value.trim(); if (q) f.q = q;
+  // multi-selects go as comma-joined strings so the body stays a flat object
+  const d = picked('districts'); if (d.length) f.district = d.join(',');
+  const r = picked('rooms'); if (r.length) f.rooms = r.join(',');
+  const t = picked('tags'); if (t.length) f.tags = t.join(',');
+  const mn = $('#min_price').value; if (mn) f.min_price = Number(mn);
+  const mx = $('#max_price').value; if (mx) f.max_price = Number(mx);
+  return f;
+}
+
+function cardEl(l) {
+  const c = el('div', { className: 'card' });
+  c.tabIndex = 0;
+  c.setAttribute('role', 'button');
+  c.setAttribute('aria-label', `${l.title}, ${amd(l.price)} AMD per month`);
+
+  const thumb = el('div', { className: 'thumb', style: `background:${hue(l.hue)}` });
+  const badge = el('div', { className: 'price-badge' });
+  badge.append(el('span', { textContent: amd(l.price) }), el('span', { className: 'per', textContent: '/ mo' }));
+  const rooms = el('div', { className: 'rooms-badge', textContent: `${l.rooms} rooms · ${l.area} m²` });
+  thumb.append(rooms, badge);
+  c.append(thumb);
+
+  const b = el('div', { className: 'body' });
+  const addr = el('div', { className: 'addr' });
+  addr.append(pin(), el('span', { textContent: `${l.district} · ${l.street}` }));
+  b.append(
+    el('div', { className: 'title', textContent: l.title }),
+    addr,
+    el('div', { className: 'excerpt', textContent: l.excerpt }),
+  );
+  const chips = el('div', { className: 'chips' });
+  l.tags.forEach((t) => chips.append(el('span', { className: 'chip', textContent: t })));
+  b.append(chips);
+  c.append(b);
+
+  c.addEventListener('click', () => openDetail(l.id));
+  c.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(l.id); }
+  });
+  return c;
+}
+
+async function openDetail(id) {
+  let l;
+  try { l = await api('/listings/' + id); }
+  catch (e) { alert('Could not load listing: ' + e.message); return; }
+  const posted = new Date(l.posted).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  const body = $('#detail-body');
+  body.textContent = '';
+
+  const close = el('button', { className: 'close-x', textContent: '×' });
+  close.setAttribute('aria-label', 'Close');
+  close.onclick = () => $('#detail').close();
+
+  const banner = el('div', { className: 'detail-banner', style: `background:${hue(l.hue)}` });
+  const pb = el('div', { className: 'price-badge' });
+  pb.append(el('span', { textContent: amd(l.price) }), el('span', { className: 'per', textContent: 'AMD / mo' }));
+  banner.append(pb);
+
+  const pad = el('div', { className: 'modal-pad' });
+  pad.append(el('h2', { textContent: l.title }));
+  const sub = el('div', { className: 'sub' });
+  sub.append(pin(), el('span', { textContent: `${l.district}, ${l.street}` }),
+             el('span', { className: 'sep', textContent: '·' }),
+             el('span', { textContent: `Posted ${posted}` }));
+  pad.append(sub);
+
+  const stats = el('div', { className: 'stats' });
+  const stat = (k, v) => {
+    const s = el('div', { className: 'stat' });
+    s.append(el('div', { className: 'k', textContent: k }), el('div', { className: 'v', textContent: String(v) }));
+    stats.append(s);
+  };
+  stat('Rooms', l.rooms);
+  stat('Area', l.area + ' m²');
+  stat('Floor', `${l.floor} of ${l.floors}`);
+  stat('Owner', l.owner);
+  pad.append(stats);
+
+  if (l.tags.length) {
+    pad.append(el('div', { className: 'section-label', textContent: 'Features' }));
+    const chips = el('div', { className: 'chips', style: 'margin-bottom:18px' });
+    l.tags.forEach((t) => chips.append(el('span', { className: 'chip', textContent: t })));
+    pad.append(chips);
+  }
+
+  pad.append(el('div', { className: 'section-label', textContent: 'About this place' }));
+  pad.append(el('p', { className: 'desc', textContent: l.description }));
+
+  body.append(close, banner, pad);
+  $('#detail').showModal();
+}
+
+function skeletons(n) {
+  return Array.from({ length: n }, () => {
+    const c = el('div', { className: 'sk card' });
+    c.append(el('div', { className: 'thumb shimmer' }));
+    c.append(el('div', { className: 'ln shimmer' }), el('div', { className: 'ln s shimmer' }),
+             el('div', { className: 'ln shimmer' }), el('div', { className: 'ln s shimmer', style: 'margin-bottom:16px' }));
+    return c;
+  });
+}
+
+function emptyEl(big, small) {
+  const d = el('div', { className: 'empty' });
+  d.append(el('div', { className: 'big', textContent: big }));
+  if (small) d.append(el('div', { textContent: small }));
+  return d;
+}
+
+async function load() {
+  const grid = $('#grid');
+  if (!grid.childElementCount || grid.querySelector('.empty')) grid.replaceChildren(...skeletons(8));
+  try {
+    const r = await api('/search', filters());
+    if (!r.results.length) {
+      grid.replaceChildren(emptyEl('No listings match those filters', 'Try widening your price range or clearing a filter.'));
+      $('#summary').textContent = '';
+    } else {
+      grid.replaceChildren(...r.results.map(cardEl));
+      $('#summary').innerHTML = '';
+      const sum = $('#summary');
+      sum.append(document.createTextNode('Showing '));
+      sum.append(el('b', { textContent: String(r.results.length) }));
+      sum.append(document.createTextNode(' of '));
+      sum.append(el('b', { textContent: String(r.total) }));
+      sum.append(document.createTextNode(r.total === 1 ? ' apartment' : ' apartments'));
+    }
+    const pages = Math.max(1, Math.ceil(r.total / 12));
+    const pager = $('#pager');
+    pager.textContent = '';
+    if (pages > 1) {
+      const prev = el('button', { className: 'btn-ghost', textContent: '‹ Prev', disabled: page <= 1 });
+      const next = el('button', { className: 'btn-ghost', textContent: 'Next ›', disabled: page >= pages });
+      prev.onclick = () => { page--; load(); window.scrollTo({ top: 0 }); };
+      next.onclick = () => { page++; load(); window.scrollTo({ top: 0 }); };
+      pager.append(prev, el('span', { textContent: `Page ${page} of ${pages}` }), next);
+    }
+  } catch (e) {
+    grid.replaceChildren(emptyEl('Something went wrong', e.message));
+    $('#summary').textContent = '';
+  }
+}
+
+function setupPostForm() {
+  const sel = $('#pd-district');
+  sel.textContent = '';
+  META.districts.forEach((d) => sel.append(el('option', { value: d, textContent: d })));
+
+  const tagbox = $('#pd-tags');
+  tagbox.textContent = '';
+  META.tags.forEach((t) => {
+    const lab = el('label', { className: 'pill' });
+    const cb = el('input', { type: 'checkbox', value: t });
+    cb.addEventListener('change', () => lab.classList.toggle('on', cb.checked));
+    lab.append(cb, el('span', { textContent: t }));
+    tagbox.append(lab);
+  });
+
+  $('#post').onclick = () => { $('#pd-note').className = 'full note'; $('#pd-note').textContent = ''; $('#postdlg').showModal(); };
+  $('#pd-cancel').onclick = () => $('#postdlg').close();
+  $('#postform').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const body = {
+      title: fd.get('title'), district: fd.get('district'), street: fd.get('street'),
+      price: Number(fd.get('price')), rooms: Number(fd.get('rooms')), area: Number(fd.get('area')),
+      owner: fd.get('owner'), description: fd.get('description'),
+      tags: [...tagbox.querySelectorAll('input:checked')].map((c) => c.value).join(','),
+    };
+    try {
+      await api('/listings', body);
+      $('#postdlg').close();
+      ev.target.reset();
+      tagbox.querySelectorAll('.pill.on').forEach((p) => p.classList.remove('on'));
+      $('#sort').value = 'newest';
+      page = 1;
+      load();
+    } catch (e) {
+      const note = $('#pd-note');
+      note.className = 'full note err';
+      note.textContent = e.message;
+    }
+  };
+}
+
+function resetFilters() {
+  document.querySelectorAll('.filters input:checked').forEach((c) => { c.checked = false; });
+  document.querySelectorAll('.filters .pill.on').forEach((p) => p.classList.remove('on'));
+  $('#min_price').value = '';
+  $('#max_price').value = '';
+  $('#q').value = '';
+  $('#sort').value = 'newest';
+  page = 1;
+  load();
+}
+
+async function status() {
+  try { $('#status').textContent = (await (await fetch('/api/stats')).text()).split('\n')[1] || ''; }
+  catch { $('#status').textContent = ''; }
+}
+
+(async function init() {
+  META = await api('/meta');
+  $('#count-text').textContent = META.count + ' listings available';
+  pillGroup('rooms', [
+    { value: '1', label: '1' }, { value: '2', label: '2' },
+    { value: '3', label: '3' }, { value: '4', label: '4+' },
+  ]);
+  pillGroup('districts', META.districts.map((d) => ({ value: d, label: d })));
+  pillGroup('tags', META.tags.map((t) => ({ value: t, label: t })));
+
+  $('#q').addEventListener('input', () => { clearTimeout(window._t); window._t = setTimeout(() => { page = 1; load(); }, 250); });
+  $('#sort').addEventListener('change', () => { page = 1; load(); });
+  $('#reset').addEventListener('click', resetFilters);
+
+  const ft = $('#filters-toggle');
+  ft.addEventListener('click', () => {
+    const open = $('#filters').classList.toggle('open');
+    ft.setAttribute('aria-expanded', String(open));
+  });
+
+  setupPostForm();
+  load();
+  status();
+})();
+</script>
+</body>
+</html>

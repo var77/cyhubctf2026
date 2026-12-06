@@ -1,0 +1,113 @@
+# Cyhub Support iOS app -- xcodegen project spec.
+#
+# Regenerate the .xcodeproj with:   xcodegen generate   (run in supportjs/app)
+# Build for the arm64 iOS Simulator:
+#   xcodebuild -project CyhubSupport.xcodeproj -scheme CyhubSupport \
+#              -sdk iphonesimulator -arch arm64 -configuration Debug build
+#
+# The QuickJS 2025-04-26 engine is compiled DIRECTLY into the app target (not a
+# separate framework), plain arm64 (the iOS Simulator slice is never arm64e),
+# with pointer authentication OFF so QuickJS C-function pointers stay forgeable
+# -- the whole GetFlag hijack depends on this. GetFlag stays in the binary
+# (sj_engine.c, __attribute__((used))) and its symbol is kept (no strip).
+
+name: CyhubSupport
+
+options:
+  bundleIdPrefix: com.cyhub
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    # Build only plain arm64; NEVER arm64e (no pointer authentication). The
+    # Simulator slice is arm64 already; we pin it so nobody flips it to arm64e.
+    ONLY_ACTIVE_ARCH: NO
+    ENABLE_BITCODE: NO
+
+targets:
+  CyhubSupport:
+    type: application
+    platform: iOS
+    sources:
+      - path: CyhubSupport
+      # QuickJS 2025-04-26 engine + sandbox arena + sj_engine, compiled in.
+      # (harness.c is intentionally excluded -- it has main() for the CLI.)
+      - { path: ../quickjs/quickjs.c,    group: Engine }
+      - { path: ../quickjs/libregexp.c,  group: Engine }
+      - { path: ../quickjs/libunicode.c, group: Engine }
+      - { path: ../quickjs/cutils.c,     group: Engine }
+      - { path: ../quickjs/dtoa.c,       group: Engine }
+      - { path: ../quickjs/sj_arena.c,   group: Engine }
+      - { path: ../quickjs/sj_engine.c,  group: Engine }
+    dependencies:
+      - sdk: WebKit.framework
+      - sdk: Security.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cyhub.support
+        PRODUCT_NAME: CyhubSupport
+        INFOPLIST_FILE: CyhubSupport/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+        # Swift <-> C/ObjC bridging.
+        SWIFT_OBJC_BRIDGING_HEADER: CyhubSupport/Bridge/CyhubSupport-Bridging-Header.h
+
+        # C/ObjC prefix header supplies CONFIG_VERSION + _GNU_SOURCE for QuickJS
+        # (matches quickjs/Makefile). Not precompiled, to avoid clashing with
+        # the module-enabled Swift/ObjC build.
+        GCC_PREFIX_HEADER: CyhubSupport/Bridge/sj_prefix.h
+        GCC_PRECOMPILE_PREFIX_HEADER: NO
+
+        HEADER_SEARCH_PATHS:
+          - $(inherited)
+          - $(SRCROOT)/../quickjs
+
+        # Mirror the engine Makefile's C flags.
+        OTHER_CFLAGS:
+          - $(inherited)
+          - -fno-strict-aliasing
+          - -Wno-unused-parameter
+          - -Wno-sign-compare
+          - -Wno-unused-variable
+
+        CLANG_ENABLE_MODULES: YES
+        CLANG_ENABLE_OBJC_ARC: YES
+
+        # Keep GetFlag (and all engine symbols) present + resolvable: no strip.
+        STRIP_INSTALLED_PRODUCT: NO
+        DEPLOYMENT_POSTPROCESSING: NO
+        COPY_PHASE_STRIP: NO
+
+        # Simulator builds need no developer identity, but the Keychain flag
+        # store requires an entitlement, so we ad-hoc sign ("-") with a minimal
+        # keychain-access-group. No team / provisioning profile is involved.
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: YES
+        CODE_SIGNING_ALLOWED: YES
+
+      configs:
+        Release:
+          # Handout hygiene: no debug info in the shipped binary, and compile
+          # the engine's C asserts out so no __FILE__/debug text survives.
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+          VALIDATE_PRODUCT: YES
+          GCC_PREPROCESSOR_DEFINITIONS:
+            - $(inherited)
+            - NDEBUG=1
+          OTHER_CFLAGS:
+            - $(inherited)
+            - -fno-strict-aliasing
+            - -Wno-unused-parameter
+            - -Wno-sign-compare
+            - -Wno-unused-variable
+
+          # The reference solve measures DELTA from `nm` on the handout, so the
+          # engine symbols (_GetFlag / _js_parseInt) intentionally stay in the
+          # symbol table. Flip these to YES to force players to locate the
+          # function by reversing instead (then measure DELTA from dSYM).
+          STRIP_INSTALLED_PRODUCT: NO
+          COPY_PHASE_STRIP: NO

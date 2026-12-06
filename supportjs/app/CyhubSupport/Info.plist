@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Cyhub Support</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+
+	<!-- Chat server base URL. There is no web client, so this baked value is
+	     what a player recovers by reversing the app. app/build_ipa.sh replaces
+	     it with the deployed server's URL when building the IPA. SERVER_URL env
+	     overrides it at launch. -->
+	<key>CyhubServerURL</key>
+	<string>http://127.0.0.1:1337</string>
+
+	<!-- ATS: the exploit's exfil fetch() runs from inside WebView content and
+	     must be allowed to reach the attacker's listener. Players should prefer
+	     HTTPS exfil endpoints; this blanket web-content allowance exists so the
+	     challenge works against a plain-HTTP listener during development.
+	     NSAllowsLocalNetworking lets the app's own URLSession talk to the
+	     chat server over http://127.0.0.1. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+
+	<!-- Real iOS gates connections to local-network addresses (e.g. a chat
+	     server on 192.168.x.x) behind the Local Network privacy prompt. Without
+	     this key iOS silently blocks them. On the Simulator this never mattered
+	     (loopback isn't gated). The user must also grant the prompt on first run. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Cyhub Support connects to your support chat server on the local network.</string>
+</dict>
+</plist>

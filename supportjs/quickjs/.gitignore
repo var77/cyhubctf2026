@@ -1,0 +1,4 @@
+*.o
+*.dbg.o
+sj_harness
+sj_harness_dbg

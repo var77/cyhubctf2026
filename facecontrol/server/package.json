@@ -1,0 +1,11 @@
+{
+  "name": "facecontrol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.135.0",
+    "express": "4.22.3"
+  }
+}

@@ -1,0 +1,16 @@
+# syntax=docker/dockerfile:1
+# Build-only: produce the stripped, static x86-64 ELF shipped as the handout.
+#   DOCKER_BUILDKIT=1 docker build --platform linux/amd64 -f docker/Dockerfile.ognir \
+#     --target export --output type=local,dest=dist/gushak .
+
+FROM --platform=linux/amd64 debian:bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /b
+COPY src/ognir.c .
+# -static: runs anywhere, no libc version pinning.  -s: strip all symbols so the
+# protocol and the model math have to be reversed, not read.
+RUN gcc -O2 -static -s -o ognir ognir.c
+
+FROM scratch AS export
+COPY --from=build /b/ognir /ognir

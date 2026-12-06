@@ -1,0 +1,9 @@
+{
+  "name": "bnakaran",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yerevan rentals board",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "dependencies": { "express": "4.21.2" }
+}

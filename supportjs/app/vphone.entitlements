@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Used only by build_ipa.sh when ad-hoc signing the *device* handout:
+       the vphone guest accepts this signature shape, and the Keychain access
+       group is required for FlagStoreProvision / GetFlag. Do NOT attach this
+       file to the Xcode target: the Simulator build must stay entitlement-free
+       (see app/README.md). -->
+  <key>application-identifier</key>
+  <string>com.cyhub.support</string>
+  <key>keychain-access-groups</key>
+  <array>
+    <string>com.cyhub.support</string>
+  </array>
+</dict>
+</plist>

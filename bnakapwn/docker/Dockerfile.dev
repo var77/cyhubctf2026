@@ -1,0 +1,6 @@
+# Authoring image: unstripped addon + CANON_DEBUG, same runtime otherwise.
+FROM cyhub-bnakapwn
+USER root
+COPY docker/canon.dev.node /app/build/Release/canon.node
+ENV CANON_DEBUG=1
+USER svc

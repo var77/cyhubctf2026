@@ -1,0 +1,44 @@
+# Build output
+dist/
+out/
+build/
+
+# Compiled native addons / objects (always rebuilt from source)
+*.node
+*.o
+*.obj
+*.a
+*.so
+
+# Dev-only / extracted artifacts
+*.dev.node
+
+# Node
+node_modules/
+npm-debug.log*
+.npm/
+package-lock.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Logs / scratch
+*.log
+tmp/
+
+# Challenge-generated model blobs / samples
+*.bin
+sample/
+recovered_*.bin
+recovered_*
